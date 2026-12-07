@@ -1,0 +1,272 @@
+{
+  "rows": {
+    "train": 184506,
+    "valid": 61502,
+    "test": 61503
+  },
+  "features": 133,
+  "base_rate": 0.08072776937710356,
+  "tried": [
+    {
+      "learning_rate": 0.05,
+      "max_leaf_nodes": 31,
+      "min_samples_leaf": 100,
+      "l2_regularization": 1.0,
+      "valid_auc": 0.7660343418486243
+    },
+    {
+      "learning_rate": 0.05,
+      "max_leaf_nodes": 15,
+      "min_samples_leaf": 100,
+      "l2_regularization": 1.0,
+      "valid_auc": 0.7661433419328939
+    },
+    {
+      "learning_rate": 0.05,
+      "max_leaf_nodes": 31,
+      "min_samples_leaf": 300,
+      "l2_regularization": 10.0,
+      "valid_auc": 0.7673471949079287
+    },
+    {
+      "learning_rate": 0.03,
+      "max_leaf_nodes": 15,
+      "min_samples_leaf": 300,
+      "l2_regularization": 10.0,
+      "valid_auc": 0.7672719169139849
+    },
+    {
+      "learning_rate": 0.03,
+      "max_leaf_nodes": 31,
+      "min_samples_leaf": 300,
+      "l2_regularization": 10.0,
+      "valid_auc": 0.766711213241617
+    },
+    {
+      "learning_rate": 0.03,
+      "max_leaf_nodes": 63,
+      "min_samples_leaf": 500,
+      "l2_regularization": 30.0,
+      "valid_auc": 0.7673856051739218
+    }
+  ],
+  "chosen": {
+    "learning_rate": 0.03,
+    "max_leaf_nodes": 63,
+    "min_samples_leaf": 500,
+    "l2_regularization": 30.0
+  },
+  "trees": 338,
+  "valid": {
+    "auc": 0.7673856051739218,
+    "average_precision": 0.25533221899631203,
+    "brier": 0.06725656525525005
+  },
+  "test": {
+    "auc": 0.7687420311774554,
+    "average_precision": 0.2532425026271071,
+    "brier": 0.06729125895943815
+  },
+  "test_auc_ci": [
+    0.7612430569950166,
+    0.7756355878634712
+  ],
+  "brier_if_always_base_rate": 0.07421079662850075,
+  "alternatives": {
+    "no_loan_history": {
+      "auc": 0.7621480363606479,
+      "average_precision": 0.24330537285458992,
+      "brier": 0.06775978289426692,
+      "model_minus_this": {
+        "gap": 0.006593994816807558,
+        "low": 0.004507607167058836,
+        "high": 0.009045488518878734
+      }
+    },
+    "with_protected": {
+      "auc": 0.7718659645784669,
+      "average_precision": 0.25781480440207516,
+      "brier": 0.06705214969983253,
+      "model_minus_this": {
+        "gap": -0.0031239334010114694,
+        "low": -0.0045861752186994705,
+        "high": -0.0017164348364851238
+      }
+    },
+    "logistic": {
+      "auc": 0.7596711238815328,
+      "average_precision": 0.24046199869277485,
+      "brier": 0.06781502719022549,
+      "model_minus_this": {
+        "gap": 0.009070907295922637,
+        "low": 0.005852907710883432,
+        "high": 0.011997604982649152
+      }
+    }
+  },
+  "shuffled_label_auc": 0.4791433272854799,
+  "gender_from_allowed_columns_auc": 0.8888582033463598,
+  "calibration": [
+    {
+      "predicted": 0.012807796897407731,
+      "actual": 0.009917086652576818,
+      "n": 6151
+    },
+    {
+      "predicted": 0.019602973303953577,
+      "actual": 0.01869614696797269,
+      "n": 6151
+    },
+    {
+      "predicted": 0.026013961932616944,
+      "actual": 0.024548853844903268,
+      "n": 6151
+    },
+    {
+      "predicted": 0.03313296396913806,
+      "actual": 0.03447154471544715,
+      "n": 6150
+    },
+    {
+      "predicted": 0.042264805958457684,
+      "actual": 0.04682926829268293,
+      "n": 6150
+    },
+    {
+      "predicted": 0.05463971983433058,
+      "actual": 0.061138211382113825,
+      "n": 6150
+    },
+    {
+      "predicted": 0.07202398995944197,
+      "actual": 0.07512195121951219,
+      "n": 6150
+    },
+    {
+      "predicted": 0.0995144191690993,
+      "actual": 0.10308943089430894,
+      "n": 6150
+    },
+    {
+      "predicted": 0.1478959115323016,
+      "actual": 0.1538211382113821,
+      "n": 6150
+    },
+    {
+      "predicted": 0.2874912973434427,
+      "actual": 0.27967479674796747,
+      "n": 6150
+    }
+  ],
+  "cutoff": {
+    "value": 0.1509433962264151,
+    "approved": 0.8573077736045396,
+    "default_among_approved": 0.05268647941282455,
+    "default_among_rejected": 0.24920237010027346,
+    "defaults_caught": 0.4404833836858006
+  },
+  "scenarios": [
+    {
+      "margin": 0.05,
+      "loss": 0.45,
+      "cutoff": 0.1,
+      "approved": 0.7533616246361966,
+      "default_among_approved": 0.04256053869728493,
+      "gain_share_of_lending": 0.010366294723852155,
+      "low": 0.009576547746638232,
+      "high": 0.01119187313650353
+    },
+    {
+      "margin": 0.08,
+      "loss": 0.45,
+      "cutoff": 0.1509433962264151,
+      "approved": 0.8573077736045396,
+      "default_among_approved": 0.05268647941282455,
+      "gain_share_of_lending": 0.006449935943586702,
+      "low": 0.005733138548632401,
+      "high": 0.007153097679297129
+    },
+    {
+      "margin": 0.12,
+      "loss": 0.45,
+      "cutoff": 0.21052631578947364,
+      "approved": 0.9194023055785897,
+      "default_among_approved": 0.061383652247727516,
+      "gain_share_of_lending": 0.003639767289190775,
+      "low": 0.0030819416886996302,
+      "high": 0.0042417711004950585
+    },
+    {
+      "margin": 0.08,
+      "loss": 0.3,
+      "cutoff": 0.21052631578947367,
+      "approved": 0.9194023055785897,
+      "default_among_approved": 0.061383652247727516,
+      "gain_share_of_lending": 0.0024265115261271836,
+      "low": 0.002054627792466409,
+      "high": 0.002827847400330034
+    },
+    {
+      "margin": 0.08,
+      "loss": 0.6,
+      "cutoff": 0.11764705882352942,
+      "approved": 0.7979285563305855,
+      "default_among_approved": 0.04654100866021396,
+      "gain_share_of_lending": 0.011715875590666619,
+      "low": 0.01066740607575964,
+      "high": 0.012810254686696138
+    }
+  ],
+  "audit_gender": {
+    "groups": {
+      "F": {
+        "n": 40345,
+        "approval_rate": 0.8803073491138926,
+        "good_customers_rejected": 0.09856678565720067,
+        "predicted_default": 0.07248480352076973,
+        "actual_default": 0.06957491634651133
+      },
+      "M": {
+        "n": 21158,
+        "approval_rate": 0.8134511768598166,
+        "good_customers_rejected": 0.15205263157894733,
+        "predicted_default": 0.0929811060626169,
+        "actual_default": 0.10199451744021173
+      }
+    },
+    "approval_ratio": 0.9240536020500423
+  },
+  "audit_age": {
+    "groups": {
+      "30-44": {
+        "n": 24664,
+        "approval_rate": 0.8444291274732404,
+        "good_customers_rejected": 0.125100204863276,
+        "predicted_default": 0.08415107537554793,
+        "actual_default": 0.0896042815439507
+      },
+      "45-61": {
+        "n": 23130,
+        "approval_rate": 0.9017293558149589,
+        "good_customers_rejected": 0.08120982287379175,
+        "predicted_default": 0.06607203120705588,
+        "actual_default": 0.06515348032857761
+      },
+      "62+": {
+        "n": 4734,
+        "approval_rate": 0.9611322348964935,
+        "good_customers_rejected": 0.031422881168400085,
+        "predicted_default": 0.04603309280638336,
+        "actual_default": 0.04541613857203211
+      },
+      "under 30": {
+        "n": 8975,
+        "approval_rate": 0.7234540389972145,
+        "good_customers_rejected": 0.23696801813145307,
+        "predicted_default": 0.11922281603244207,
+        "actual_default": 0.1150974930362117
+      }
+    },
+    "approval_ratio": 0.7527102023324864
+  }
+}

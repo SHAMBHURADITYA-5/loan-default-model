@@ -1,0 +1,22 @@
+[project]
+name = "loan-default-model"
+version = "1.0.0"
+description = "Loan default model with leakage checks, calibrated risk and a fair-lending audit"
+requires-python = ">=3.11"
+dependencies = ["duckdb", "pandas", "scikit-learn>=1.5", "matplotlib"]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["loan_model"]
+
+[tool.ruff]
+line-length = 105
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
