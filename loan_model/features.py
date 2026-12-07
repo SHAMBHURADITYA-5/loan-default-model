@@ -26,6 +26,30 @@ PROTECTED = [
     "CNT_FAM_MEMBERS",
 ]
 
+# Columns that add_features makes, so a new-applicant file does not need to have them.
+ENGINEERED = [
+    "no_job_date",
+    "credit_to_income",
+    "annuity_to_income",
+    "term_months",
+    "credit_to_goods",
+    "score_mean",
+    "score_min",
+    "scores_missing",
+]
+
+# The previous-loan columns the query reads. Their types are fixed, because a short or empty
+# file gives DuckDB nothing to guess them from.
+PREVIOUS_TYPES = {
+    "NAME_CONTRACT_STATUS": "VARCHAR",
+    "DAYS_DECISION": "DOUBLE",
+    "AMT_CREDIT": "DOUBLE",
+    "AMT_APPLICATION": "DOUBLE",
+    "AMT_ANNUITY": "DOUBLE",
+    "CNT_PAYMENT": "DOUBLE",
+    "NAME_YIELD_GROUP": "VARCHAR",
+}
+
 # Only facts known on the day of the new application. Every DAYS_DECISION in this data is
 # already in the past, so the filter is a guard: a refreshed file can't leak the future.
 PREVIOUS_LOANS_SQL = """
@@ -50,14 +74,26 @@ GROUP BY SK_ID_CURR
 """
 
 
-def build_table(applicants_csv: Path, previous_csv: Path) -> pd.DataFrame:
-    """Join applicants to their aggregated loan history and add ratio features."""
+def build_table(
+    applicants_csv: Path, previous_csv: Path, types: dict[str, str] | None = None
+) -> pd.DataFrame:
+    """Join applicants to their aggregated loan history and add ratio features.
+
+    `types` fixes the type of applicant columns instead of guessing it from the file.
+    """
     with duckdb.connect() as con:
         con.execute("SET memory_limit = '3GB'")
-        for name, path in (("applicants", applicants_csv), ("previous_loans", previous_csv)):
+        for name, path, fixed in (
+            ("applicants", applicants_csv, types),
+            ("previous_loans", previous_csv, PREVIOUS_TYPES),
+        ):
             # Without BOOLEAN, Yes/No columns stay text and blanks stay ordinary blanks.
             con.read_csv(
-                str(path), sample_size=-1, auto_type_candidates=["BIGINT", "DOUBLE", "VARCHAR"]
+                str(path),
+                header=True,
+                sample_size=-1,
+                auto_type_candidates=["BIGINT", "DOUBLE", "VARCHAR"],
+                **({"dtype": fixed} if fixed else {}),
             ).create_view(name)
         df = con.execute(
             f"SELECT a.*, p.* EXCLUDE (SK_ID_CURR) FROM applicants a "

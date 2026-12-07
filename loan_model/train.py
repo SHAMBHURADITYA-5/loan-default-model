@@ -23,6 +23,7 @@ from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardSc
 
 from . import evaluate as ev
 from .features import TARGET, as_model_input, build_table, model_columns
+from .predict import save_model
 
 SEED = 42
 GRID = [
@@ -88,8 +89,13 @@ def fit_predict(params: dict, cols: list[str], train: pd.DataFrame, *others: pd.
     return model, preds
 
 
-def run(df: pd.DataFrame, *, grid: list[dict] = GRID, rounds: int = 500) -> dict:
-    """The whole experiment. The test set is scored once, after every choice is made."""
+def run(
+    df: pd.DataFrame, *, grid: list[dict] = GRID, rounds: int = 500, model_path: Path | None = None
+) -> dict:
+    """The whole experiment. The test set is scored once, after every choice is made.
+
+    With `model_path`, the final model is also saved for `loan_model.predict`.
+    """
     train, valid, test = split(df)
     y_valid, y = valid[TARGET].to_numpy(), test[TARGET].to_numpy()
     cols = model_columns(df)
@@ -102,6 +108,9 @@ def run(df: pd.DataFrame, *, grid: list[dict] = GRID, rounds: int = 500) -> dict
     best = grid[int(np.argmax([t["valid_auc"] for t in tried]))]
 
     model, (p_valid, p) = fit_predict(best, cols, train, valid, test)
+    if model_path:
+        x = as_model_input(pd.concat([train, valid, test]), cols)  # the codes fit_predict used
+        save_model(model_path, model, x, ev.break_even_cutoff(MARGIN, LOSS))
     variants = {
         "no_loan_history": model_columns(df, history=False),
         "with_protected": model_columns(df, protected=True),
@@ -239,7 +248,8 @@ def main() -> None:
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
 
-    result = run(build_table(args.applicants, args.previous))
+    table = build_table(args.applicants, args.previous)
+    result = run(table, model_path=args.out / "model.joblib")
     (args.out / "metrics.json").write_text(json.dumps(result, indent=2))
     charts(result, args.out)
     print(json.dumps({k: result[k] for k in ("test", "test_auc_ci", "cutoff")}, indent=2))

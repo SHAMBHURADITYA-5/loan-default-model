@@ -81,6 +81,18 @@ python -m loan_model.train --applicants data/application_train.csv --previous da
 
 It took about 8 minutes on an 8 GB laptop. DuckDB summarises the 400 MB loan-history file without loading it into memory.
 
+### Score new applicants
+
+Training also saves the model to `reports/model.joblib`, with its column list, its category codes and the approval cutoff. Give it a file of new applicants and their past loans:
+
+```bash
+python -m loan_model.predict --applicants data/new_applicants.csv --previous data/previous_application.csv
+```
+
+It writes `scores.csv` with each applicant's ID, default risk and whether that risk is under the cutoff. Gender, age and family columns aren't needed. A category that wasn't in training, such as a new job type, is treated as missing and reported, and the other codes stay as they were.
+
+The model file isn't in this repository: you make your own by training. It's a Python pickle, so only load one you trust. And "under the cutoff" is not a lending decision. See the fairness check above.
+
 ```bash
 pytest
 ```
@@ -91,5 +103,6 @@ The tests use made-up applicants, so they run without the data.
 | --- | --- |
 | [features.py](loan_model/features.py) | Joins the files, builds features, keeps protected columns out |
 | [train.py](loan_model/train.py) | Trains, compares and tests |
+| [predict.py](loan_model/predict.py) | Saves the model and scores new applicants |
 | [evaluate.py](loan_model/evaluate.py) | Intervals, cutoff and fairness check |
 | [metrics.json](reports/metrics.json) | Every number on this page |
