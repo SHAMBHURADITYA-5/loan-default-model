@@ -22,7 +22,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
 
 from . import evaluate as ev
-from .features import TARGET, as_model_input, build_table, model_columns
+from .features import AGE_PROXIES, TARGET, as_model_input, build_table, model_columns
 from .predict import save_model
 
 SEED = 42
@@ -114,6 +114,7 @@ def run(
     variants = {
         "no_loan_history": model_columns(df, history=False),
         "with_protected": model_columns(df, protected=True),
+        **{f"without_{k}": [c for c in cols if c not in v] for k, v in AGE_PROXIES.items()},
     }
     p_alt = {name: fit_predict(best, c, train, test)[1][0] for name, c in variants.items()}
 
@@ -199,6 +200,11 @@ def run(
         "scenarios": scenarios,
         "audit_gender": ev.group_audit(y[mf], p[mf], approve[mf], gender[mf]),
         "audit_age": ev.group_audit(y, p, approve, band),
+        # The same age audit at the same cutoff, for each model without an age stand-in.
+        "audit_age_without": {
+            k: ev.group_audit(y, p_alt[f"without_{k}"], p_alt[f"without_{k}"] < cutoff, band)
+            for k in AGE_PROXIES
+        },
     }
     return result
 

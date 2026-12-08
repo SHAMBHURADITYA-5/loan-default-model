@@ -26,6 +26,13 @@ PROTECTED = [
     "CNT_FAM_MEMBERS",
 ]
 
+# Allowed columns that can stand in for age. The training run drops each group in turn to see
+# what it was worth. A missing DAYS_EMPLOYED says the same as no_job_date, so they go together.
+AGE_PROXIES = {
+    "no_job_date": ["no_job_date", "DAYS_EMPLOYED"],
+    "income_type": ["NAME_INCOME_TYPE"],
+}
+
 # Columns that add_features makes, so a new-applicant file does not need to have them.
 ENGINEERED = [
     "no_job_date",

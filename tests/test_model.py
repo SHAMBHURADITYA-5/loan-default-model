@@ -8,6 +8,7 @@ import pytest
 
 from loan_model import evaluate as ev
 from loan_model.features import (
+    AGE_PROXIES,
     PROTECTED,
     SENTINEL,
     TARGET,
@@ -35,6 +36,7 @@ def make_applicants(n: int = 3000, seed: int = 0) -> pd.DataFrame:
             "AMT_ANNUITY": rng.uniform(5_000, 40_000, n),
             "AMT_GOODS_PRICE": rng.uniform(50_000, 900_000, n),
             "DAYS_EMPLOYED": rng.choice([-500, -2000, SENTINEL], n),
+            "NAME_INCOME_TYPE": rng.choice(["Working", "Pensioner"], n),
             "OCCUPATION_TYPE": rng.choice(["Drivers", "Managers", None], n),
             "EMERGENCYSTATE_MODE": rng.choice(["Yes", "No", None], n),
             "EXT_SOURCE_1": np.where(rng.uniform(size=n) < 0.5, np.nan, score),
@@ -161,6 +163,17 @@ def test_whole_run_learns_the_planted_signal_and_nothing_from_noise(table, tmp_p
     assert result["test"]["auc"] > 0.65
     assert result["shuffled_label_auc"] < 0.65  # luck can push it below 0.5, only leaks push it up
     assert 0.3 < result["gender_from_allowed_columns_auc"] < 0.7  # gender is random here
+    for name in AGE_PROXIES:
+        assert f"without_{name}" in result["alternatives"]
+        audit = result["audit_age_without"][name]["groups"]
+        assert {"under 30", "62+"} <= set(audit)
     json.dumps(result)
     charts(result, tmp_path)
     assert (tmp_path / "calibration.png").exists()
+
+
+def test_each_age_stand_in_names_columns_the_model_really_sees(table):
+    # A misspelt name would drop nothing and report "no effect".
+    cols = set(model_columns(table))
+    for dropped in AGE_PROXIES.values():
+        assert set(dropped) <= cols
